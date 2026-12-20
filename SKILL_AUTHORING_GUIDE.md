@@ -38,7 +38,7 @@ description: Use when writing, reviewing, debugging, or setting up any Java back
 ```
 
 - `name` matches the folder name: lowercase, hyphen-separated.
-- `description` says what the skill does **and when to use it**. Include the trigger phrases a user would actually type. This is the only part Claude sees before loading the skill, so it decides whether the skill fires.
+- `description` says what the skill does **and when to use it**. Include the trigger phrases a user would actually type. Together with the name, this helps the agent decide whether to load the skill.
 
 ## Path and Naming
 
@@ -69,7 +69,24 @@ When adding, moving, or renaming a skill:
 1. Add or update its path in the matching plugin's `skills` array in `.claude-plugin/marketplace.json`.
 2. Update the plugin table and layout in `README.md`.
 3. Check for stale links and old paths across the repo.
-4. Validate the marketplace: `claude plugin validate .`
+4. Run the local checks below. For changes to a Claude Code plugin, also run
+   `claude plugin validate .` and try installing the affected plugin from the local marketplace.
+
+## Local validation
+
+Use Python 3.10+ and a virtual environment:
+
+```bash
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install -r scripts/requirements.txt
+python scripts/validate_skills.py
+python -m unittest discover -s scripts -v
+```
+
+The same checks run in GitHub Actions. They verify skill names, descriptions,
+and marketplace wiring without running bundled instructions or scripts.
+They don't replace checking a skill's examples, references, or installed behavior.
 
 ## Review Checklist
 
