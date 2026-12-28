@@ -93,7 +93,7 @@ def serve(include_raw, port):
             hits = search(q, load_docs(include_raw), 30) if q else []
             rows = "".join(
                 f'<li><a href="obsidian://open?vault={vault}&file={urllib.parse.quote(h["path"])}">'
-                f'{html.escape(h["title"])}</a> <small>{h["path"]} · {h["score"]}</small>'
+                f'{html.escape(h["title"])}</a> <small>{html.escape(h["path"])} · {h["score"]}</small>'
                 f'<p>{html.escape(h["snippet"])}</p></li>' for h in hits)
             page = f"""<!doctype html><meta charset=utf-8><title>Wiki search</title>
 <style>body{{font:15px system-ui;max-width:760px;margin:2rem auto;padding:0 1rem}}
