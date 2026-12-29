@@ -51,8 +51,8 @@ def main():
         t = target.strip().lower()
         if t in by_path:
             return by_path[t]
-        if "/" in t:
-            # A qualified link may be shortened, but its directory must still match.
+        if "/" in t or t.endswith(".md"):
+            # Shortened links must still match their directory and explicit extension.
             matches = {path for key, path in by_path.items() if key.endswith("/" + t)}
             return next(iter(matches)) if len(matches) == 1 else None
         return (by_stem.get(t) or [None])[0]
