@@ -41,12 +41,28 @@ class WikiLintTest(unittest.TestCase):
         self.write("raw/notes/first.md")
         self.write("raw/notes/second.md")
         self.write("raw/papers/third.pdf")
+        self.write("raw/notes/fourth.md")
         self.write("wiki/sources/src-first.md", 'raw: "[[raw/notes/first]]"\n')
         self.write("wiki/sources/src-second.md", 'raw: "[[notes/second.md]]"\n')
         self.write("wiki/sources/src-third.md", 'raw: "[[third.pdf]]"\n')
+        self.write("wiki/sources/src-fourth.md", 'raw: "[[fourth.md]]"\n')
 
         self.assertEqual(self.lint("--uningested"), "nothing to ingest")
         self.assertEqual(json.loads(self.lint("--json"))["broken_links"], [])
+
+    def test_ambiguous_shortened_path_does_not_pick_arbitrary_file(self):
+        self.write("raw/notes/example.md")
+        self.write("raw/archive/notes/example.md")
+        self.write("wiki/sources/src-example.md", 'raw: "[[notes/example]]"\n')
+
+        self.assertEqual(
+            self.lint("--uningested").splitlines(),
+            ["raw/archive/notes/example.md", "raw/notes/example.md"],
+        )
+        self.assertIn(
+            ["wiki/sources/src-example.md", "notes/example"],
+            json.loads(self.lint("--json"))["broken_links"],
+        )
 
     def test_markdown_suffix_removed_only_from_markdown_files(self):
         self.write("raw/papers/example.md.pdf")
