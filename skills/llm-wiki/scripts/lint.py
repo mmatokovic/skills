@@ -42,12 +42,20 @@ def main():
     by_stem, by_path = defaultdict(list), {}
     for p in all_files:
         rel = p.relative_to(ROOT).as_posix()
-        by_path[rel.lower()] = by_path[rel.lower().rsplit(".md", 1)[0]] = rel
+        by_path[rel.lower()] = rel
+        if p.suffix.lower() == ".md":
+            by_path[rel[:-3].lower()] = rel
         by_stem[(p.stem if p.suffix == ".md" else p.name).lower()].append(rel)
 
     def resolve(target):
         t = target.strip().lower()
-        return by_path.get(t) or by_path.get(t + ".md") or (by_stem.get(t) or by_stem.get(t.rsplit("/", 1)[-1]) or [None])[0]
+        if t in by_path:
+            return by_path[t]
+        if "/" in t:
+            # A qualified link may be shortened, but its directory must still match.
+            matches = {path for key, path in by_path.items() if key.endswith("/" + t)}
+            return next(iter(matches)) if len(matches) == 1 else None
+        return (by_stem.get(t) or [None])[0]
 
     md = [p for p in all_files if p.suffix == ".md" and "templates" not in p.relative_to(ROOT).parts]
     wiki_pages = [p for p in md if WIKI in p.parents]
